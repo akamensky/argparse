@@ -2001,7 +2001,7 @@ func TestFlagDefaultValuePass(t *testing.T) {
 	}
 }
 
-func TestFlagDefaultValueShouldIgnoreTrue(t *testing.T) {
+func TestFlagDefaultValueTrue(t *testing.T) {
 	testArgs := []string{"progname"}
 
 	p := NewParser("progname", "Prog description")
@@ -2015,9 +2015,9 @@ func TestFlagDefaultValueShouldIgnoreTrue(t *testing.T) {
 		t.Error(err.Error())
 	}
 
-	// Should fail if not false
-	if *f != false {
-		t.Errorf("expected [false] but found [%t]", *f)
+	// Should fail if not true
+	if *f != true {
+		t.Errorf("expected [true] but found [%t]", *f)
 	}
 }
 
