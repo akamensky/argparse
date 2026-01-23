@@ -16,7 +16,7 @@ const DisableDescription = "DISABLEDDESCRIPTIONWILLNOTSHOWUP"
 // will panic.
 const positionalArgName = "_positionalArg_%s_%d"
 
-//disable help can be invoked from the parse and then needs to be propogated to subcommands
+// disable help can be invoked from the parse and then needs to be propogated to subcommands
 var disableHelp = false
 
 // Command is a basic type for this package. It represents top level Parser as well as any commands and sub-commands

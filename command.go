@@ -26,8 +26,8 @@ func (o *Command) help(sname, lname string) {
 
 func (o *Command) addArg(a *arg) error {
 	// long name should be provided
-	if a.lname == "" {
-		return fmt.Errorf("long name should be provided")
+	if a.lname == "" && a.sname == "" {
+		return fmt.Errorf("either long name or short name should be provided")
 	}
 	// short name could be provided and must not exceed 1 character
 	if len(a.sname) > 1 {
@@ -42,7 +42,7 @@ func (o *Command) addArg(a *arg) error {
 					if a.sname != "" && a.sname == v.sname {
 						return fmt.Errorf("short name %s occurs more than once", a.sname)
 					}
-					if a.lname == v.lname {
+					if a.lname != "" && a.lname == v.lname {
 						return fmt.Errorf("long name %s occurs more than once", a.lname)
 					}
 				}
@@ -66,7 +66,7 @@ func (o *Command) addArg(a *arg) error {
 	return nil
 }
 
-//parseSubCommands - Parses subcommands if any
+// parseSubCommands - Parses subcommands if any
 func (o *Command) parseSubCommands(args *[]string) error {
 	if o.commands != nil && len(o.commands) > 0 {
 		// If we have subcommands and 0 args left
@@ -92,10 +92,13 @@ func (o *Command) parseSubCommands(args *[]string) error {
 
 // Breadth-first parse style for positionals
 // Each command proceeds left to right consuming as many
-//     positionals as it needs before beginning sub-command parsing
+//
+//	positionals as it needs before beginning sub-command parsing
+//
 // All flags must have been parsed and reduced prior to calling this
 // Positionals will consume any remaining values,
-//     disregarding if they have dashes or equals signs or other "delims".
+//
+//	disregarding if they have dashes or equals signs or other "delims".
 func (o *Command) parsePositionals(inputArgs *[]string) error {
 	for _, oarg := range o.args {
 		// Two-stage parsing, this is the second stage
@@ -129,7 +132,7 @@ func (o *Command) parsePositionals(inputArgs *[]string) error {
 	return nil
 }
 
-//parseArguments - Parses arguments
+// parseArguments - Parses arguments
 func (o *Command) parseArguments(inputArgs *[]string) error {
 	// Iterate over the args
 	for _, oarg := range o.args {
@@ -193,8 +196,9 @@ func (o *Command) parseArguments(inputArgs *[]string) error {
 // Will parse provided list of arguments
 // common usage would be to pass directly os.Args
 // Depth-first parsing: We will reach the deepest
-//    node of the command tree and then parse arguments,
-//    stepping back up only after each node is satisfied.
+//
+//	node of the command tree and then parse arguments,
+//	stepping back up only after each node is satisfied.
 func (o *Command) parse(args *[]string) error {
 	// If already been parsed do nothing
 	if o.parsed {
