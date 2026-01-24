@@ -92,6 +92,7 @@ func TestFlagAddArgumentFail(t *testing.T) {
 	}
 	tt := []testCase{
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add Flag: short name must not exceed 1 character"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add Flag: either long name or short name should be provided"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add Flag: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add Flag: short name F occurs more than once"},
 	}
@@ -445,6 +446,7 @@ func TestFlagCounterAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add FlagCounter: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add FlagCounter: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add FlagCounter: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add FlagCounter: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -670,6 +672,7 @@ func TestStringAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add String: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add String: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add String: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add String: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -793,6 +796,7 @@ func TestIntAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add Int: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add Int: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add Int: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add Int: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -963,6 +967,7 @@ func TestFileAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add File: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add File: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add File: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add File: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -1169,6 +1174,7 @@ func TestFileListAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add FileList: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add FileList: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add FileList: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add FileList: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -1246,6 +1252,7 @@ func TestFloatListAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add FloatList: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add FloatList: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add FloatList: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add FloatList: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -1311,6 +1318,7 @@ func TestIntListAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add IntList: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add IntList: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add IntList: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add IntList: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -1376,6 +1384,7 @@ func TestStringListAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add StringList: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add StringList: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add StringList: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add StringList: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -1428,6 +1437,7 @@ func TestListAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add StringList: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add StringList: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add StringList: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add StringList: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -1492,6 +1502,7 @@ func TestSelectorAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add Selector: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add Selector: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add Selector: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add Selector: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -2384,6 +2395,7 @@ func TestFloatAddArgumentFail(t *testing.T) {
 		testCase{testName: "Long short name", shortArg: "ff", longArg: "flag2", failureMessage: "unable to add Float: short name must not exceed 1 character"},
 		testCase{testName: "Long name twice", shortArg: "f", longArg: "flag1", failureMessage: "unable to add Float: long name flag1 occurs more than once"},
 		testCase{testName: "Short name twice", shortArg: "F", longArg: "flag2", failureMessage: "unable to add Float: short name F occurs more than once"},
+		testCase{testName: "Both names empty", shortArg: "", longArg: "", failureMessage: "unable to add Float: either long name or short name should be provided"},
 	}
 	for _, tc := range tt {
 		t.Run(tc.testName, func(t *testing.T) {
