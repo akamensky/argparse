@@ -25,7 +25,7 @@ func (o *Command) help(sname, lname string) {
 }
 
 func (o *Command) addArg(a *arg) error {
-	// long name should be provided
+	// either long name or short name should be provided
 	if a.lname == "" && a.sname == "" {
 		return fmt.Errorf("either long name or short name should be provided")
 	}
