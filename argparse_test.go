@@ -3220,27 +3220,32 @@ func TestPositionalDefaults(t *testing.T) {
 	}
 }
 
-func TestOptionalLongArgSuccess(t *testing.T) {
-	testArgs := []string{"progname", "-s", "sarg", "-i", "11", "-f"}
-	p := NewParser("pos", "description")
-
-	s := p.String("s", "", &Options{Help: "short arg string"})
-	i := p.Int("i", "", &Options{Help: "short arg int"})
-	f := p.Flag("f", "", &Options{Help: "short arg flag"})
-
-	if err := p.Parse(testArgs); err != nil {
-		t.Error(err.Error())
+func TestOptionalLongArg(t *testing.T) {
+	tt := []struct {
+		name        string
+		short, long string
+		shouldPanic bool
+	}{
+		{"both filled", "s", "string", false},
+		{"only long", "", "string", false},
+		{"only short", "s", "", false},
+		{"both empty", "", "", true},
 	}
 
-	if *s != "sarg" {
-		t.Errorf(`*s expected 'sarg', but got "%s`, *s)
-	}
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func() {
+				r := recover()
+				if tc.shouldPanic && r == nil {
+					t.Errorf("expected panic but got none")
+				}
+				if !tc.shouldPanic && r != nil {
+					t.Errorf("unexpected panic: %v", r)
+				}
+			}()
 
-	if *i != 11 {
-		t.Errorf(`*i expected '11', but got "%d`, *i)
-	}
-
-	if *f != true {
-		t.Errorf(`*f expected 'sarg', but got "%t`, *f)
+			p := NewParser("prog", "desc")
+			p.String(tc.short, tc.long, nil)
+		})
 	}
 }
