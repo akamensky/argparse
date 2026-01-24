@@ -86,6 +86,36 @@ func TestInternalFunctionCheck(t *testing.T) {
 	a.parsed = false
 }
 
+func TestOptionalLongArg(t *testing.T) {
+	tt := []struct {
+		name        string
+		short, long string
+		shouldPanic bool
+	}{
+		{"both filled", "s", "string", false},
+		{"only long", "", "string", false},
+		{"only short", "s", "", false},
+		{"both empty", "", "", true},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func() {
+				r := recover()
+				if tc.shouldPanic && r == nil {
+					t.Errorf("expected panic but got none")
+				}
+				if !tc.shouldPanic && r != nil {
+					t.Errorf("unexpected panic: %v", r)
+				}
+			}()
+
+			p := NewParser("prog", "desc")
+			p.String(tc.short, tc.long, nil)
+		})
+	}
+}
+
 func TestFlagAddArgumentFail(t *testing.T) {
 	type testCase struct {
 		testName, shortArg, longArg, failureMessage string
@@ -3229,35 +3259,5 @@ func TestPositionalDefaults(t *testing.T) {
 	}
 	if *pos4 != "pos4" {
 		t.Errorf(`*pos4 expected "pos4", but got "%s"`, *pos4)
-	}
-}
-
-func TestOptionalLongArg(t *testing.T) {
-	tt := []struct {
-		name        string
-		short, long string
-		shouldPanic bool
-	}{
-		{"both filled", "s", "string", false},
-		{"only long", "", "string", false},
-		{"only short", "s", "", false},
-		{"both empty", "", "", true},
-	}
-
-	for _, tc := range tt {
-		t.Run(tc.name, func(t *testing.T) {
-			defer func() {
-				r := recover()
-				if tc.shouldPanic && r == nil {
-					t.Errorf("expected panic but got none")
-				}
-				if !tc.shouldPanic && r != nil {
-					t.Errorf("unexpected panic: %v", r)
-				}
-			}()
-
-			p := NewParser("prog", "desc")
-			p.String(tc.short, tc.long, nil)
-		})
 	}
 }
