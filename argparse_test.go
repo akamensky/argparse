@@ -3231,3 +3231,20 @@ func TestPositionalDefaults(t *testing.T) {
 		t.Errorf(`*pos4 expected "pos4", but got "%s"`, *pos4)
 	}
 }
+
+func TestHelpWithNilOptions(t *testing.T) {
+	parser := NewParser("fprinter", "Basic math function visualizer")
+	parser.Selector("d", "debug-level", []string{"INFO", "DEBUG"}, nil)
+	parser.Flag("f", "fast", nil)
+	parser.Flag("", "hidden", &Options{Help: DisableDescription})
+
+	help := parser.Help(nil)
+	for _, name := range []string{"--debug-level", "--fast"} {
+		if !strings.Contains(help, name) {
+			t.Errorf("missing %s in help: %s", name, help)
+		}
+	}
+	if strings.Contains(help, "--hidden") {
+		t.Errorf("hidden flag in help: %s", help)
+	}
+}
