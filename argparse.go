@@ -616,7 +616,7 @@ func (o *Command) precedingCommands2Result(result string, chain []string, argume
 	// Add arguments from this and all preceding commands
 	for _, v := range arguments {
 		// Skip arguments that are hidden
-		if v.opts.Help == DisableDescription {
+		if v.opts != nil && v.opts.Help == DisableDescription {
 			continue
 		}
 		if v.lname == "help" && usedHelp {
@@ -674,7 +674,7 @@ func arguments2Result(result string, arguments []*arg, maxWidth int) string {
 		var argPadding int
 		// Find biggest padding
 		for _, argument := range arguments {
-			if argument.opts.Help == DisableDescription {
+			if argument.opts != nil && argument.opts.Help == DisableDescription {
 				continue
 			}
 			if len(argument.lname)+9 > argPadding {
@@ -683,7 +683,7 @@ func arguments2Result(result string, arguments []*arg, maxWidth int) string {
 		}
 		// Now add args with padding
 		for _, argument := range arguments {
-			if argument.opts.Help == DisableDescription {
+			if argument.opts != nil && argument.opts.Help == DisableDescription {
 				continue
 			}
 			if argument.lname == "help" && usedHelp {
