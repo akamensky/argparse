@@ -150,6 +150,9 @@ func (o *Command) parseArguments(inputArgs *[]string) error {
 					if equalArg[1] == "" {
 						return fmt.Errorf("not enough arguments for %s", oarg.name())
 					}
+					// The "=" form holds its value in one token. Restore afterwards,
+					// so later occurrences of the same argument are parsed normally
+					size := oarg.size
 					oarg.eqChar = true
 					oarg.size = 1
 					currArg := []string{equalArg[1]}
@@ -158,6 +161,8 @@ func (o *Command) parseArguments(inputArgs *[]string) error {
 						return err
 					}
 					oarg.reduce(j, inputArgs)
+					oarg.eqChar = false
+					oarg.size = size
 					continue
 				}
 			}

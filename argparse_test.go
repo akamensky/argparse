@@ -3248,3 +3248,25 @@ func TestHelpWithNilOptions(t *testing.T) {
 		t.Errorf("hidden flag in help: %s", help)
 	}
 }
+
+func TestEqualCharThenSeparateValue(t *testing.T) {
+	testArgs := []string{"progname", "--verbose=1", "--verbose", "--item=a", "--item", "b", "-i=c", "-i", "d"}
+
+	p := NewParser("", "description")
+	verbose := p.FlagCounter("v", "verbose", nil)
+	items := p.StringList("i", "item", nil)
+
+	err := p.Parse(testArgs)
+	if err != nil {
+		t.Errorf("Test %s failed with error: %s", t.Name(), err.Error())
+		return
+	}
+
+	if *verbose != 2 {
+		t.Errorf("Test %s failed. Want: [2], got: [%d]", t.Name(), *verbose)
+	}
+
+	if strings.Join(*items, ",") != "a,b,c,d" {
+		t.Errorf("Test %s failed. Want: [a b c d], got: %v", t.Name(), *items)
+	}
+}
