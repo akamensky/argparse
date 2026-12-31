@@ -107,11 +107,16 @@ type Parser struct {
 // Options.Default - A default value for an argument. This value will be assigned to the argument at the end of parsing
 // in case if this argument was not supplied on command line. File default value is a string which it will be open with
 // provided options. In case if provided value type does not match expected, the error will be returned on run-time.
+//
+// Options.DashFile - when non-nil, File, FilePositional and FileList use this open file for the
+// exact path "-" (including defaults) instead of opening a file named "-". The returned file
+// shares the supplied handle, so closing it also closes the supplied stream.
 type Options struct {
 	Required bool
 	Validate func(args []string) error
 	Help     string
 	Default  interface{}
+	DashFile *os.File
 
 	// Private modifiers
 	positional bool
