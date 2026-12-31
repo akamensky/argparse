@@ -18,6 +18,7 @@ type arg struct {
 	parsed   bool         // Specifies whether flag has been parsed already
 	fileFlag int          // File mode to open file with
 	filePerm os.FileMode  // File permissions to set a file
+	owned    []*os.File   // Files opened by this FileList, for cleanup if a later open fails
 	selector *[]string    // Used in Selector type to allow to choose only one from list of options
 	parent   *Command     // Used to get access to specific Command
 	eqChar   bool         // This is used if the command is passed in with an equals char as a seperator
@@ -285,6 +286,17 @@ func (o *arg) parseString(args []string) error {
 	return nil
 }
 
+func (o *arg) openFile(name string) (*os.File, error) {
+	if name == "-" && o.opts != nil && o.opts.DashFile != nil {
+		return o.opts.DashFile, nil
+	}
+	f, err := os.OpenFile(name, o.fileFlag, o.filePerm)
+	if err == nil && o.argType == FileList {
+		o.owned = append(o.owned, f)
+	}
+	return f, err
+}
+
 func (o *arg) parseFile(args []string) error {
 	//data of os.File type is for File argument with one file name parameter
 	if len(args) < 1 {
@@ -294,7 +306,7 @@ func (o *arg) parseFile(args []string) error {
 		return fmt.Errorf("[%s] followed by too many arguments", o.name())
 	}
 
-	f, err := os.OpenFile(args[0], o.fileFlag, o.filePerm)
+	f, err := o.openFile(args[0])
 	if err != nil {
 		return err
 	}
@@ -362,24 +374,32 @@ func (o *arg) parseFileList(args []string) error {
 	case len(args) > 1:
 		return fmt.Errorf("[%s] followed by too many arguments", o.name())
 	}
-	f, err := os.OpenFile(args[0], o.fileFlag, o.filePerm)
+	if err := o.appendFile(args[0]); err != nil {
+		return err
+	}
+	o.parsed = true
+	return nil
+}
+
+func (o *arg) appendFile(name string) error {
+	files := o.result.(*[]os.File)
+	f, err := o.openFile(name)
 	if err != nil {
-		//if one of FileList's file opening have been failed, close all other in this list
-		errs := make([]string, 0, len(*o.result.(*[]os.File)))
-		for _, f := range *o.result.(*[]os.File) {
-			if err := f.Close(); err != nil {
-				//almost unreal, but what if another process closed this file
-				errs = append(errs, err.Error())
+		// A validation callback can change DashFile between arguments.
+		var errs []string
+		for _, file := range o.owned {
+			if closeErr := file.Close(); closeErr != nil {
+				errs = append(errs, closeErr.Error())
 			}
 		}
 		if len(errs) > 0 {
 			err = fmt.Errorf("while handling error: %v, other errors occured: %#v", err.Error(), errs)
 		}
-		*o.result.(*[]os.File) = []os.File{}
+		o.owned = nil
+		*files = []os.File{}
 		return err
 	}
-	*o.result.(*[]os.File) = append(*o.result.(*[]os.File), *f)
-	o.parsed = true
+	*files = append(*files, *f)
 	return nil
 }
 
@@ -507,7 +527,7 @@ func (o *arg) getHelpMessage() string {
 func (o *arg) setDefaultFile() error {
 	// In case of File we should get string as default value
 	if v, ok := o.opts.Default.(string); ok {
-		f, err := os.OpenFile(v, o.fileFlag, o.filePerm)
+		f, err := o.openFile(v)
 		if err != nil {
 			return err
 		}
@@ -520,33 +540,16 @@ func (o *arg) setDefaultFile() error {
 
 // setDefaultFiles - gets list of default os.File objects based on provided list of default filenames strings
 func (o *arg) setDefaultFiles() error {
-	// In case of FileList we should get []string as default value
-	var files []os.File
-	if fileNames, ok := o.opts.Default.([]string); ok {
-		files = make([]os.File, 0, len(fileNames))
-		for _, v := range fileNames {
-			f, err := os.OpenFile(v, o.fileFlag, o.filePerm)
-			if err != nil {
-				//if one of FileList's file opening have been failed, close all other in this list
-				errs := make([]string, 0, len(*o.result.(*[]os.File)))
-				for _, f := range *o.result.(*[]os.File) {
-					if err := f.Close(); err != nil {
-						//almost unreal, but what if another process closed this file
-						errs = append(errs, err.Error())
-					}
-				}
-				if len(errs) > 0 {
-					err = fmt.Errorf("while handling error: %v, other errors occured: %#v", err.Error(), errs)
-				}
-				*o.result.(*[]os.File) = []os.File{}
-				return err
-			}
-			files = append(files, *f)
-		}
-	} else {
+	fileNames, ok := o.opts.Default.([]string)
+	if !ok {
 		return fmt.Errorf("cannot use default type [%T] as value of pointer with type [*[]string]", o.opts.Default)
 	}
-	*o.result.(*[]os.File) = files
+	*o.result.(*[]os.File) = make([]os.File, 0, len(fileNames))
+	for _, name := range fileNames {
+		if err := o.appendFile(name); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

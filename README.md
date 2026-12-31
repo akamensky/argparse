@@ -144,6 +144,16 @@ To be used like this `$ progname --log-file /path/to/file.log --log-file /path/t
 var myLogFiles *[]os.File = parser.FileList("l", "log-file", os.O_RDWR, 0600, ...)
 ```
 
+Use `Options.DashFile` to let `-` stand for standard input or output.
+```go
+input := parser.File("i", "input", os.O_RDONLY, 0, &argparse.Options{DashFile: os.Stdin})
+output := parser.File("o", "output", os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600, &argparse.Options{DashFile: os.Stdout})
+```
+
+This also works for `FilePositional`, `FileList` and default filenames. Only the exact name `-`
+uses the supplied stream. Closing the result closes that stream, so leave it open if it is shared.
+Use `./-` for a literal file named `-`. Without `DashFile`, `-` remains an ordinary filename.
+
 You can implement sub-commands in your CLI using `parser.NewCommand()` or go even deeper with `command.NewCommand()`.
 Addition of a sub-command implies that a subcommand is required.
 Sub-commands are always parsed before arguments.
@@ -168,6 +178,7 @@ type Options struct {
 	Validate func(args []string) error
 	Help     string
 	Default  interface{}
+	DashFile *os.File
 }
 ```
 

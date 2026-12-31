@@ -3,6 +3,7 @@ package argparse
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"reflect"
 	"strconv"
@@ -1222,7 +1223,8 @@ func TestFileListSimple1(t *testing.T) {
 	case files == nil:
 		t.Errorf("Test %s failed with l1 being nil pointer", t.Name())
 	}
-	for i, file := range *files {
+	for i := range *files {
+		file := &(*files)[i]
 		defer file.Close()
 		testString := "Test"
 		recSlice := make([]byte, 4)
@@ -2168,7 +2170,8 @@ func TestFileListDefaultValuePass(t *testing.T) {
 	if err != nil {
 		t.Error(err.Error())
 	}
-	for i, file := range *files {
+	for i := range *files {
+		file := &(*files)[i]
 		defer file.Close()
 		testString := "Test"
 		recSlice := make([]byte, 4)
@@ -3246,5 +3249,123 @@ func TestHelpWithNilOptions(t *testing.T) {
 	}
 	if strings.Contains(help, "--hidden") {
 		t.Errorf("hidden flag in help: %s", help)
+	}
+}
+
+func TestFileDash(t *testing.T) {
+	reader, writer, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	defer writer.Close()
+
+	p := NewParser("copy", "")
+	input := p.File("i", "input", os.O_RDONLY, 0, &Options{DashFile: reader})
+	output := p.File("o", "output", os.O_WRONLY, 0, &Options{DashFile: writer})
+	if err := p.Parse([]string{"copy", "-i", "-", "--output=-"}); err != nil {
+		t.Fatal(err)
+	}
+	if *input != *reader || *output != *writer {
+		t.Fatal("expected each argument to use its own stream")
+	}
+	if _, err := output.WriteString("ok"); err != nil {
+		t.Fatal(err)
+	}
+	buf := make([]byte, 2)
+	if _, err := io.ReadFull(input, buf); err != nil || string(buf) != "ok" {
+		t.Fatalf("read %q, error %v", buf, err)
+	}
+}
+
+func TestFileDashPositionalAndDefaults(t *testing.T) {
+	p := NewParser("read", "")
+	pos := p.FilePositional(os.O_RDONLY, 0, &Options{DashFile: os.Stdin})
+	file := p.File("f", "file", os.O_RDONLY, 0, &Options{DashFile: os.Stdin, Default: "-"})
+	files := p.FileList("l", "list", os.O_RDONLY, 0, &Options{
+		DashFile: os.Stdin, Default: []string{"README.md", "-"},
+	})
+	if err := p.Parse([]string{"read", "-"}); err != nil {
+		t.Fatal(err)
+	}
+	if *pos != *os.Stdin || *file != *os.Stdin || len(*files) != 2 || (*files)[1] != *os.Stdin {
+		t.Fatal("expected '-' to use the supplied stream for positionals and defaults")
+	}
+	if (*files)[0].Name() != "README.md" {
+		t.Fatal("expected the ordinary path to be opened")
+	}
+	(*files)[0].Close()
+}
+
+func TestFileListDashOpenError(t *testing.T) {
+	for _, useDefault := range []bool{false, true} {
+		reader, writer, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer reader.Close()
+		defer writer.Close()
+		p := NewParser("read", "")
+		opts := &Options{DashFile: reader}
+		args := []string{"read", "-f", "-", "-f", "README.md/missing"}
+		if useDefault {
+			opts.Default = []string{"-", "README.md/missing"}
+			args = []string{"read"}
+		}
+		files := p.FileList("f", "file", os.O_RDONLY, 0, opts)
+		var pathErr *os.PathError
+		if err := p.Parse(args); !errors.As(err, &pathErr) || pathErr.Path != "README.md/missing" || len(*files) != 0 {
+			t.Fatalf("default %t: expected the missing file error and an empty list, got %v, %v", useDefault, err, *files)
+		}
+		if _, err := reader.Stat(); err != nil {
+			t.Errorf("default %t: stream was closed: %v", useDefault, err)
+		}
+	}
+}
+
+func TestFileDashWithoutStream(t *testing.T) {
+	p := NewParser("read", "")
+	f := p.File("f", "file", os.O_RDONLY, 0, nil)
+	if err := p.Parse([]string{"read", "-f", "-"}); err != nil {
+		var pathErr *os.PathError
+		if !errors.As(err, &pathErr) || pathErr.Path != "-" {
+			t.Fatal(err)
+		}
+	} else if f.Name() != "-" {
+		t.Fatalf("expected a literal filename, got %q", f.Name())
+	} else {
+		f.Close()
+	}
+}
+
+func TestFileListDashOwnership(t *testing.T) {
+	reader, writer, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	defer writer.Close()
+
+	p := NewParser("read", "")
+	opts := &Options{DashFile: reader}
+	files := p.FileList("f", "file", os.O_RDONLY, 0, opts)
+	var opened *os.File
+	opts.Validate = func(args []string) error {
+		if len(*files) == 2 {
+			opened = &(*files)[1]
+			opts.DashFile = nil
+		}
+		return nil
+	}
+
+	err = p.Parse([]string{"read", "-f", "-", "-f", "README.md", "-f", "README.md/missing"})
+	if err == nil || opened == nil || len(*files) != 0 {
+		t.Fatalf("expected a failed third open and an empty list, got %v, %v", err, *files)
+	}
+	if _, err := reader.Stat(); err != nil {
+		t.Errorf("changing DashFile closed a borrowed stream: %v", err)
+	}
+	if _, err := opened.Read(make([]byte, 1)); !errors.Is(err, os.ErrClosed) {
+		t.Errorf("expected the parser's file to be closed, got %v", err)
 	}
 }
